@@ -1,0 +1,89 @@
+// organization-service database (org_db). Owns workspaces, who belongs to them
+// with which role, and pending invitations.
+//
+// `userId` and `invitedById` are auth-service user ids stored as plain strings:
+// there is no foreign key across databases. Names and emails are fetched from
+// auth-service when a response needs them.
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  VIEWER
+  MEMBER
+  ADMIN
+  OWNER
+}
+
+enum Plan {
+  FREE
+  PRO
+  BUSINESS
+}
+
+enum InvitationStatus {
+  PENDING
+  ACCEPTED
+  REVOKED
+  EXPIRED
+}
+
+model Organization {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String
+  slug      String   @unique
+  /// Plan limits come from @worksync/shared/plans.ts. There is no billing: the
+  /// plan is set at creation from DEFAULT_ORG_PLAN.
+  plan      Plan     @default(FREE)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  members     OrganizationMember[]
+  invitations Invitation[]
+
+  @@index([slug])
+}
+
+model OrganizationMember {
+  id             String   @id @default(uuid()) @db.Uuid
+  /// auth-service user id.
+  userId         String   @db.Uuid
+  organizationId String   @db.Uuid
+  role           Role     @default(MEMBER)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, organizationId])
+  @@index([organizationId])
+  @@index([userId])
+}
+
+model Invitation {
+  id             String           @id @default(uuid()) @db.Uuid
+  organizationId String           @db.Uuid
+  email          String
+  role           Role             @default(MEMBER)
+  tokenHash      String           @unique
+  status         InvitationStatus @default(PENDING)
+  expiresAt      DateTime
+  /// auth-service user id of whoever sent it.
+  invitedById    String           @db.Uuid
+  acceptedAt     DateTime?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, email])
+  @@index([organizationId])
+  @@index([tokenHash])
+}

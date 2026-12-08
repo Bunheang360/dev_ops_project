@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="WorkSync — plan, track and ship work all in one place." />
+    <meta name="robots" content="noindex" />
+    <title>WorkSync</title>
+    <script>
+      // Applies the theme before first paint so dark-mode users never see a white flash.
+      (function () {
+        try {
+          var stored = localStorage.getItem('worksync-theme');
+          // Light unless chosen: the app is used in daylight and projected in class.
+          var dark = stored === 'dark';
+          document.documentElement.classList.toggle('dark', dark);
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <!--
+      THESIS: WorkSync as an open reference manual. Every area of the product is a coloured
+      divider tab; work sits on white leaves over that board. Refuses the default SaaS dashboard
+      (white cards, one blue, icon tiles) and the dark neon dashboard.
+      OWN-WORLD: milk-acetate page, white leaves with one hairline and a short shadow, section board
+      stock; chrome yellow primary with ink text; section hues oxide orange, grass, ultramarine,
+      violet, sienna; vermilion for errata only. Archivo condensed caps for display and controls,
+      EB Garamond for reading, Red Hat Mono for data. Small radii, hinged two-frame motion.
+      STORY: the user knows where they are by the tab colour, sees what is theirs and what moved,
+      and takes the one yellow action.
+      FIRST VIEWPORT: index sidebar of coloured tabs, a section header in big condensed caps, leaves
+      of real work below; the current section's tab rail runs down the fore edge.
+      FORM: Reference Manual Tab Board (challenger, user-chosen); seed ws8caaca.
+      FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review,
+      the verdict, and DESIGN.md
+    -->
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

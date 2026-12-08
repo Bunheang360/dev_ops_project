@@ -1,0 +1,41 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "rewrites": [
+    {
+      "source": "/api/auth/:path*",
+      "destination": "https://worksync-auth-service.onrender.com/api/auth/:path*"
+    },
+    {
+      "source": "/api/invitations/:path*",
+      "destination": "https://worksync-organization-service.onrender.com/api/invitations/:path*"
+    },
+    {
+      "source": "/api/organizations/:org/projects/:project/document/:path*",
+      "destination": "https://worksync-document-service.onrender.com/api/organizations/:org/projects/:project/document/:path*"
+    },
+    {
+      "source": "/api/organizations/:org/projects/:path*",
+      "destination": "https://worksync-project-service.onrender.com/api/organizations/:org/projects/:path*"
+    },
+    {
+      "source": "/api/organizations/:org/dashboard/:path*",
+      "destination": "https://worksync-project-service.onrender.com/api/organizations/:org/dashboard/:path*"
+    },
+    {
+      "source": "/api/organizations/:org/notifications/:path*",
+      "destination": "https://worksync-notification-service.onrender.com/api/organizations/:org/notifications/:path*"
+    },
+    {
+      "source": "/api/organizations/:path*",
+      "destination": "https://worksync-organization-service.onrender.com/api/organizations/:path*"
+    },
+    {
+      "source": "/socket.io/",
+      "destination": "https://worksync-project-service.onrender.com/socket.io/"
+    },
+    { "source": "/((?!assets/).*)", "destination": "/index.html" }
+  ]
+}

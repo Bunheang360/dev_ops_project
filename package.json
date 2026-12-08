@@ -1,0 +1,50 @@
+{
+  "name": "worksync",
+  "version": "0.1.0",
+  "private": true,
+  "description": "WorkSync - collaborative project management, split into Node.js/Express microservices",
+  "engines": {
+    "node": ">=22"
+  },
+  "packageManager": "npm@11.12.1",
+  "workspaces": [
+    "packages/shared",
+    "packages/service-kit",
+    "backend/auth-service",
+    "backend/organization-service",
+    "backend/project-service",
+    "backend/document-service",
+    "backend/notification-service",
+    "frontend"
+  ],
+  "scripts": {
+    "build:packages": "npm run build -w packages/shared -w packages/service-kit",
+    "dev": "npm run build:packages && concurrently -k -n auth,org,project,doc,notify,web -c blue,magenta,green,yellow,cyan,white \"npm run dev -w backend/auth-service\" \"npm run dev -w backend/organization-service\" \"npm run dev -w backend/project-service\" \"npm run dev -w backend/document-service\" \"npm run dev -w backend/notification-service\" \"npm run dev -w frontend\"",
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run build:packages && npm run typecheck --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "test": "npm run build:packages && npm run test --workspaces --if-present",
+    "db:generate": "npm run prisma:generate --workspaces --if-present",
+    "db:migrate": "npm run prisma:deploy --workspaces --if-present",
+    "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md,css,yml,yaml}\" \"!package-lock.json\" \"!infra/grafana/dashboards/**\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,json,md,css,yml,yaml}\" \"!package-lock.json\" \"!infra/grafana/dashboards/**\""
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.17.0",
+    "concurrently": "^9.1.2",
+    "eslint": "^9.17.0",
+    "eslint-config-prettier": "^9.1.0",
+    "prettier": "^3.4.2",
+    "typescript": "^5.7.2",
+    "typescript-eslint": "^8.19.0"
+  },
+  "prettier": {
+    "semi": true,
+    "singleQuote": true,
+    "trailingComma": "all",
+    "printWidth": 100,
+    "tabWidth": 2,
+    "arrowParens": "always",
+    "endOfLine": "lf"
+  }
+}

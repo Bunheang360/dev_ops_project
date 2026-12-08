@@ -1,0 +1,6 @@
+/** True on Apple platforms, where the shortcut modifier prints as ⌘ not Ctrl. */
+export const isMac =
+  typeof navigator !== 'undefined' &&
+  /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+
+export const modKey = isMac ? '⌘' : 'Ctrl';

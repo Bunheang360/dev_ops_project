@@ -1,0 +1,18 @@
+# Docker builds use the repository root as context (every image needs the
+# lockfile and the shared packages). Keep the context small and free of secrets.
+**/node_modules
+**/dist
+**/generated
+**/*.tsbuildinfo
+**/.env
+**/.env.*
+!**/.env.example
+.git
+.github
+.husky
+.vscode
+.idea
+coverage
+docs
+infra
+*.log

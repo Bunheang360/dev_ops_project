@@ -1,0 +1,47 @@
+// document-service database (document_db). Owns project docs: one document per
+// project, made of ordered blocks.
+//
+// `projectId` is a project-service id with no foreign key. It stays @unique, so
+// "one document per project" is still enforced by the database, not just code.
+// When a project is deleted, project-service calls DELETE /internal/projects/:id.
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum DocumentBlockType {
+  HEADING
+  PARAGRAPH
+  BULLET
+}
+
+model Document {
+  id        String   @id @default(uuid()) @db.Uuid
+  projectId String   @unique @db.Uuid
+  title     String   @default("Untitled")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  blocks DocumentBlock[]
+}
+
+model DocumentBlock {
+  id         String            @id @default(uuid()) @db.Uuid
+  documentId String            @db.Uuid
+  type       DocumentBlockType @default(PARAGRAPH)
+  content    String            @default("")
+  /// Fractional index; blocks are appended in order.
+  position   Float
+  createdAt  DateTime          @default(now())
+  updatedAt  DateTime          @updatedAt
+
+  document Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@index([documentId, position])
+}

@@ -1,0 +1,45 @@
+// notification-service database (notification_db). Owns the in-app inbox.
+//
+// Every id here (organization, recipient, actor, project, task) belongs to
+// another service. Instead of joining across databases at read time, the
+// display fields are copied in when the notification is created ("snapshot"
+// columns). A notification describes something that already happened, so a
+// later rename does not need to rewrite it — the same trade-off an email makes.
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum NotificationType {
+  TASK_ASSIGNED
+  COMMENT_ADDED
+}
+
+model Notification {
+  id             String           @id @default(uuid()) @db.Uuid
+  organizationId String           @db.Uuid
+  recipientId    String           @db.Uuid
+  actorId        String           @db.Uuid
+  projectId      String           @db.Uuid
+  taskId         String           @db.Uuid
+  type           NotificationType
+  readAt         DateTime?
+  createdAt      DateTime         @default(now())
+
+  // Snapshots of display fields owned by auth-service and project-service.
+  actorName      String
+  actorAvatarUrl String?
+  projectName    String
+  taskKey        String
+  taskTitle      String
+
+  @@index([recipientId, organizationId, createdAt])
+  @@index([recipientId, organizationId, readAt])
+  @@index([projectId])
+}
